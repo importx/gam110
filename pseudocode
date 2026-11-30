@@ -1,0 +1,164 @@
+bool isPlaying = true
+list validTileCoordinates =
+[
+    "00", "01", "02",
+    "10", "11", "12",
+    "20", "21", "22"
+]
+Player pX = new Player
+pX.symbol = "X"
+pX.tiles = empty list
+pX.wins = 0
+Player pO = new Player
+pO.symbol = "O"
+pO.tiles = empty list
+pO.wins = 0
+Player activePlayer
+int turnOrder = 1
+tiles[3][3] =
+{
+    {"00", "01", "02"},
+    {"10", "11", "12"},
+    {"20", "21", "22"}
+}
+winCon[8][3] =
+{
+    {"00", "01", "02"},
+    {"10", "11", "12"},
+    {"20", "21", "22"},
+    {"00", "10", "20"},
+    {"01", "11", "21"},
+    {"02", "12", "22"},
+    {"00", "11", "22"},
+    {"02", "11", "20"}
+}
+
+GameLoop()
+
+function GameLoop()
+    while isPlaying == true
+       print “Player X: “ + pX.wins + “ games won.”
+       print “Player O: “ + pO.wins + “ games won.”
+        ResetGame()
+        bool gameOver = false
+        while gameOver == false
+            DisplayTiles()
+            GetPlayerTile(turnOrder)
+            if CheckWinner(activePlayer) == true
+                DisplayTiles()
+                print activePlayer.symbol + " wins!"
+                gameOver = true
+            else if CheckDraw() == true
+                DisplayTiles()
+                print "The game is a draw."
+                gameOver = true
+            else
+                turnOrder = turnOrder + 1
+            end_if
+        end_while
+        CheckReplay()
+    end_while
+end_function
+
+function DisplayTiles()
+    for row = 0 to 2
+        print tiles[row][0] + " | " +
+              tiles[row][1] + " | " +
+              tiles[row][2]
+        if row < 2
+            print "------------"
+        end_if
+    end_for
+end_function
+
+function GetPlayerTile(turnOrder)
+    bool isValid = false
+    string input = ""
+    if turnOrder remainder 2 == 1
+        activePlayer = pX
+    else
+        activePlayer = pO
+    end_if
+    while isValid == false
+        print "Player " + activePlayer.symbol +
+              ": select an available tile."
+        print "Available tiles:"
+        for each coordinate in validTileCoordinates
+            print coordinate
+        end_for
+        input = OBTAIN_INPUT
+        if validTileCoordinates contains input
+            activePlayer.tiles.add(input)
+            UpdateBoard(input, activePlayer.symbol)
+            validTileCoordinates.remove(input)
+            isValid = true
+        else
+            print "That tile is invalid or already occupied."
+            print "Please select an available coordinate."
+        end_if
+    end_while
+end_function
+
+function UpdateBoard(input, symbol)
+    int selectedRow = convert first character of input to integer
+    int selectedColumn = convert second character of input to integer
+    tiles[selectedRow][selectedColumn] = symbol
+end_function
+
+function CheckWinner(player)
+    for winRow = 0 to 7
+        int matchingTiles = 0
+        for winColumn = 0 to 2
+            if player.tiles contains winCon[winRow][winColumn]
+                matchingTiles++
+            end_if
+        end_for
+        if matchingTiles == 3
+            return true
+           player.wins.add(1)
+        end_if
+    end_for
+    return false
+end_function
+
+function CheckDraw()
+    if length of validTileCoordinates == 0
+        return true
+    else
+        return false
+    end_if
+end_function
+
+function CheckReplay()
+    string replayChoice = ""
+    print "Would you like to play again? Enter Y or N."
+    replayChoice = OBTAIN_INPUT
+    while replayChoice != "Y" and replayChoice != "N"
+        print "Invalid response. Enter Y or N."
+        replayChoice = OBTAIN_INPUT
+    end_while
+    if replayChoice == "Y"
+        isPlaying = true
+    else
+        isPlaying = false
+        print "Thanks for playing!"
+    end_if
+end_function
+
+function ResetGame()
+    turnOrder = 1
+    pX.tiles.clear()
+    pO.tiles.clear()
+    validTileCoordinates =
+    [
+        "00", "01", "02",
+        "10", "11", "12",
+        "20", "21", "22"
+    ]
+    tiles =
+    {
+        {"00", "01", "02"},
+        {"10", "11", "12"},
+        {"20", "21", "22"}
+    }
+end_function
