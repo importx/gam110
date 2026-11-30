@@ -1,0 +1,149 @@
+﻿using System;
+using Player;
+
+/*
+*	The game should be played by two players on at least a 3x3 grid.
+*	    Drawn by drawBoard() method
+*	Players should be able to place their respective marker of X or O on a given tile, taking turns making moves.
+*	    Functionality handled by playGame() method
+*	There should be clear instructions for how a player chooses a grid space for their marker.
+*	    Instructions provided in greetPlayer() method
+*	The game should maintain a scoreboard across multiple games.
+*	    TODO: Implement scoreboard functionality
+*	The game’s board state should be displayed and updated after each player’s turn.
+*	    TODO: Implement board state update functionality
+*	Winning conditions: The first player to get three of their symbols in a horizontal, vertical, or diagonal row should win the game. After the game ends, the game should prompt the players to either start a rematch or exit.
+*	    Checked by checkWinCondition() method
+*	Draw conditions: If all nine grid spaces are filled and no player achieves a winning condition, the game should end in a draw.
+*	    Checked by checking if validTileCoordinates.Count == 0
+ */
+class Game
+{
+    private static bool isPlaying = true;
+    private static List<string> validTileCoordinates = new List<string> { "00", "01", "02", "10", "11", "12", "20", "21", "22" };
+    private static string[,] winCon = new string[8, 3];
+    winCon = new string[,]
+    {
+        { "00", "01", "02" },
+        { "10", "11", "12" },
+        { "20", "21", "22" },
+        { "00", "10", "20" },
+        { "01", "11", "21" },
+        { "02", "12", "22" },
+        { "00", "11", "22" },
+        { "02", "11", "20" }
+
+    };
+
+
+
+    static void Main(string[] args)
+    {
+        Player pX = new Player("X");
+        Player pO = new Player("O");
+        do
+        {
+            greetPlayer();
+            drawBoard();
+            playGame();
+        } while (isPlaying);
+    }
+
+    // Greets the player and explains the rules of the game
+    static void greetPlayer()
+    {
+        Console.WriteLine("Welcome to Tic Tac Toe!");
+        Console.WriteLine("The game is played on a 3x3 grid.");
+        Console.WriteLine("Players take turns placing their marker (X or O) on the grid.");
+        Console.WriteLine("The first player to get three of their markers in a row (horizontally, vertically, or diagonally) wins!");
+        Console.WriteLine("If all nine spaces are filled and no player has won, the game ends in a draw.");
+        Console.WriteLine("To make a move, enter the coordinates of the tile you want to place your marker on (e.g., '00' for the top-left corner).");
+        Console.WriteLine("Let's start the game!");
+    }
+
+    // Draws the game board and displays the current state of the game
+    static void drawBoard()
+    {
+        Console.WriteLine("Current Board State:");
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                string tile = $"{i}{j}";
+                if (validTileCoordinates.Contains(tile))
+                {
+                    Console.Write("[ ]");
+                }
+                else
+                {
+                    Console.Write($"[{tile}]");
+                }
+            }
+            Console.WriteLine();
+        }
+    }
+    // Starts the game loop and handles player turns
+    static void playGame()
+     while (isPlaying)
+        {
+            // Player X's turn
+            Console.WriteLine("Player X, it's your turn. Enter the coordinates of the tile you want to place your marker on:");
+            string xMove = Console.ReadLine();
+            if (validTileCoordinates.Contains(xMove))
+            {
+                validTileCoordinates.Remove(xMove);
+                drawBoard();
+                if (checkWinCondition("X"))
+                {
+                    Console.WriteLine("Player X wins!");
+                    isPlaying = false;
+                    break;
+                }
+            }
+            else
+            {
+                Console.WriteLine("Invalid move. Please try again.");
+                continue;
+            }
+            // Player O's turn
+            Console.WriteLine("Player O, it's your turn. Enter the coordinates of the tile you want to place your marker on:");
+            string oMove = Console.ReadLine();
+            if (validTileCoordinates.Contains(oMove))
+            {
+                validTileCoordinates.Remove(oMove);
+                drawBoard();
+                if (checkWinCondition("O"))
+                {
+                    Console.WriteLine("Player O wins!");
+                    isPlaying = false;
+                    break;
+                }
+            }
+            else
+            {
+                Console.WriteLine("Invalid move. Please try again.");
+                continue;
+            }
+            // Check for draw condition
+            if (validTileCoordinates.Count == 0)
+            {
+                Console.WriteLine("The game ends in a draw!");
+                isPlaying = false;
+                break;
+            }
+                    }
+            // Check for winning condition
+            static bool checkWinCondition(string playerMarker)
+            {
+                if (winCon.Cast<string>().Where(tile => !validTileCoordinates.Contains(tile)).Count() >= 3)
+    {
+        foreach (var win in winCon)
+        {
+            if (win.All(tile => !validTileCoordinates.Contains(tile)))
+            {
+                return true;
+            }
+        }
+    }
+
+      
