@@ -9,9 +9,9 @@ using Player;
 *	There should be clear instructions for how a player chooses a grid space for their marker.
 *	    Instructions provided in greetPlayer() method
 *	The game should maintain a scoreboard across multiple games.
-*	    TODO: Implement scoreboard functionality
+*	    Displayed in checkContinuePlaying() method
 *	The game’s board state should be displayed and updated after each player’s turn.
-*	    TODO: Implement board state update functionality
+*	    Checked after each player’s turn in playGame() method
 *	Winning conditions: The first player to get three of their symbols in a horizontal, vertical, or diagonal row should win the game. After the game ends, the game should prompt the players to either start a rematch or exit.
 *	    Checked by checkWinCondition() method
 *	Draw conditions: If all nine grid spaces are filled and no player achieves a winning condition, the game should end in a draw.
@@ -85,6 +85,8 @@ class Game
     // Checks if players want to continue playing after a game ends.
     static void checkContinuePlaying()
     {
+        Console.WriteLine($"Player X Score: Wins - {pX.score["wins"]}, Losses - {pX.score["losses"]}, Ties - {pX.score["ties"]}");
+        Console.WriteLine($"Player O Score: Wins - {pO.score["wins"]}, Losses - {pO.score["losses"]}, Ties - {pO.score["ties"]}");
         Console.WriteLine("Do you want to play again? (y/n)");
         string input = Console.ReadLine();
         if (input.ToLower() == "y")
