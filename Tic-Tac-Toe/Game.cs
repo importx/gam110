@@ -68,18 +68,23 @@ class Game
             for (int j = 0; j < 3; j++)
             {
                 string tile = $"{i}{j}";
-                if (validTileCoordinates.Contains(tile))
+                if (pX.tileCoordinates.Contains(tile))
                 {
-                    Console.Write("[ ]");
+                    Console.Write("[X]");
+                }
+                else if (pO.tileCoordinates.Contains(tile))
+                {
+                    Console.Write("[O]");
                 }
                 else
                 {
-                    Console.Write($"[{tile}]");
+                    Console.Write("[ ]");
                 }
             }
             Console.WriteLine();
         }
     }
+
     // Checks if players want to continue playing after a game ends.
     static void checkContinuePlaying()
     {
@@ -100,6 +105,7 @@ class Game
             Console.WriteLine("Thanks for playing!");
         }
     }
+
     // Starts the game loop and handles player turns
     static void playGame()
     {
@@ -121,6 +127,13 @@ class Game
                     break;
                 }
             }
+            else if (validTileCoordinates.Count == 0)
+            {
+                Console.WriteLine("The game ends in a draw!");
+                pX.score["ties"]++;
+                pO.score["ties"]++;
+                checkContinuePlaying();
+                break;
             else
             {
                 Console.WriteLine("Invalid move. Please try again.");
@@ -141,79 +154,78 @@ class Game
                     checkContinuePlaying();
                     break;
                 }
-            }
-            else
+
+            else if (validTileCoordinates.Count == 0)
+                    {
+                        Console.WriteLine("The game ends in a draw!");
+                        pX.score["ties"]++;
+                        pO.score["ties"]++;
+                        checkContinuePlaying();
+                        break;
+                    }
+             else
             {
                 Console.WriteLine("Invalid move. Please try again.");
                 continue;
             }
-            // Check for draw condition
-            if (validTileCoordinates.Count == 0)
-            {
-                Console.WriteLine("The game ends in a draw!");
-                pX.score["ties"]++;
-                pO.score["ties"]++;
-                checkContinuePlaying();
-                break;
-            }
+            
         }
-        // Check for winning condition
-        static bool checkWinCondition(string playerMarker)
+    }
+    // Check for winning condition
+    static bool checkWinCondition(string playerMarker)
+    {
+        if (playerMarker == "X")
         {
-            if (playerMarker == "X")
+            // Go through each winning combination
+            for (int win = 0; win < winCon.GetLength(0); win++)
             {
-                // Go through each winning combination
-                for (int win = 0; win < winCon.GetLength(0); win++)
+                bool allTilesFound = true;
+
+                // Check each tile in this winning combination
+                for (int tile = 0; tile < winCon.GetLength(1); tile++)
                 {
-                    bool allTilesFound = true;
-
-                    // Check each tile in this winning combination
-                    for (int tile = 0; tile < winCon.GetLength(1); tile++)
+                    if (!pX.tileCoordinates.Contains(winCon[win, tile]))
                     {
-                        if (!pX.tileCoordinates.Contains(winCon[win, tile]))
-                        {
-                            allTilesFound = false;
-                            break;
-                        }
-                    }
-
-                    // All three tiles were found
-                    if (allTilesFound)
-                    {
-                        pX.score["wins"]++;
-                        pO.score["losses"]++;
-                        return true;
+                        allTilesFound = false;
+                        break;
                     }
                 }
-            }
-            else if (playerMarker == "O")
-            {
-                // Go through each winning combination
-                for (int win = 0; win < winCon.GetLength(0); win++)
+
+                // All three tiles were found
+                if (allTilesFound)
                 {
-                    bool allTilesFound = true;
-
-                    // Check each tile in this winning combination
-                    for (int tile = 0; tile < winCon.GetLength(1); tile++)
-                    {
-                        if (!pO.tileCoordinates.Contains(winCon[win, tile]))
-                        {
-                            allTilesFound = false;
-                            break;
-                        }
-                    }
-
-                    // All three tiles were found
-                    if (allTilesFound)
-                    {
-                        pO.score["wins"]++;
-                        pX.score["losses"]++;
-                        return true;
-                    }
+                    pX.score["wins"]++;
+                    pO.score["losses"]++;
+                    return true;
                 }
             }
         }
-            return false;
+        else if (playerMarker == "O")
+        {
+            // Go through each winning combination
+            for (int win = 0; win < winCon.GetLength(0); win++)
+            {
+                bool allTilesFound = true;
+
+                // Check each tile in this winning combination
+                for (int tile = 0; tile < winCon.GetLength(1); tile++)
+                {
+                    if (!pO.tileCoordinates.Contains(winCon[win, tile]))
+                    {
+                        allTilesFound = false;
+                        break;
+                    }
+                }
+
+                // All three tiles were found
+                if (allTilesFound)
+                {
+                    pO.score["wins"]++;
+                    pX.score["losses"]++;
+                    return true;
+                }
+            }
         }
+        return false;
     }
 }
