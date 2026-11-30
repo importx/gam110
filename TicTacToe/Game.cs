@@ -109,36 +109,47 @@ class Game
     // Starts the game loop and handles player turns
     static void playGame()
     {
+        pX.Active = true;
+        pO.Active = false;
         while (isPlaying)
         {
             // Player X's turn
-            Console.WriteLine("Player X, it's your turn. Enter the coordinates of the tile you want to place your marker on:");
-            string xMove = Console.ReadLine();
-            if (validTileCoordinates.Contains(xMove))
+            if (pX.Active)
             {
-                validTileCoordinates.Remove(xMove);
-                pX.Tiles.Add(xMove);
-                drawBoard();
-                if (checkWinCondition("X"))
+                Console.WriteLine("Player X, it's your turn. Enter the coordinates of the tile you want to place your marker on:");
+                string xMove = Console.ReadLine();
+                if (validTileCoordinates.Contains(xMove))
                 {
-                    Console.WriteLine("Player X wins!");
-                    checkContinuePlaying();
-                    break;
-                }
+                    validTileCoordinates.Remove(xMove);
+                    pX.Tiles.Add(xMove);
+                    drawBoard();
+                    if (checkWinCondition("X"))
+                    {
+                        Console.WriteLine("Player X wins!");
+                        checkContinuePlaying();
+                        break;
+                    }
 
-                else if (validTileCoordinates.Count == 0)
-                {
-                    Console.WriteLine("The game ends in a draw!");
-                    pX.Score["ties"]++;
-                    pO.Score["ties"]++;
-                    checkContinuePlaying();
-                    break;
+                    else if (validTileCoordinates.Count == 0)
+                    {
+                        Console.WriteLine("The game ends in a draw!");
+                        pX.Score["ties"]++;
+                        pO.Score["ties"]++;
+                        checkContinuePlaying();
+                        break;
+                    }
                 }
                 else
                 {
                     Console.WriteLine("Invalid move. Please try again.");
+                    drawBoard();
                     continue;
                 }
+            }
+            pX.Active = false;
+            pO.Active = true;
+            if (pO.Active)
+            {
                 // Player O's turn
                 Console.WriteLine("Player O, it's your turn. Enter the coordinates of the tile you want to place your marker on:");
                 string oMove = Console.ReadLine();
@@ -153,7 +164,6 @@ class Game
                         checkContinuePlaying();
                         break;
                     }
-
                     else if (validTileCoordinates.Count == 0)
                     {
                         Console.WriteLine("The game ends in a draw!");
@@ -162,14 +172,17 @@ class Game
                         checkContinuePlaying();
                         break;
                     }
-                    else
-                    {
-                        Console.WriteLine("Invalid move. Please try again.");
-                        continue;
-                    }
-
                 }
+                else
+                {
+                    Console.WriteLine("Invalid move. Please try again.");
+                    drawBoard();
+                    continue;
+                }
+
             }
+            pX.Active = true;
+            pO.Active = false;
             // Check for winning condition
             static bool checkWinCondition(string playerMarker)
             {

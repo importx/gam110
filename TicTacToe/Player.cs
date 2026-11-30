@@ -2,6 +2,7 @@
 
 public class Player
 {
+    public bool Active { get; set; }
     public string Marker { get; set; }
 
     public string Name { get; set; }
