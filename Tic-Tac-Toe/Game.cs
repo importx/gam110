@@ -1,5 +1,5 @@
 ﻿using System;
-using Player;
+using System.Collections.Generic;
 
 /*
 *	The game should be played by two players on at least a 3x3 grid.
@@ -21,8 +21,7 @@ class Game
 {
     private static bool isPlaying = true;
     private static List<string> validTileCoordinates = new List<string> { "00", "01", "02", "10", "11", "12", "20", "21", "22" };
-    private static string[,] winCon = new string[8, 3];
-    winCon = new string[,]
+    private static string[,] winCon = new string[8, 3]
     {
         { "00", "01", "02" },
         { "10", "11", "12" },
@@ -34,13 +33,12 @@ class Game
         { "02", "11", "20" }
 
     };
+    private static Player pX = new Player("X");
+    private static Player pO = new Player("O");
 
 
-
-    static void Main(string[] args)
+    static void Main()
     {
-        Player pX = new Player("X");
-        Player pO = new Player("O");
         do
         {
             greetPlayer();
@@ -104,7 +102,8 @@ class Game
     }
     // Starts the game loop and handles player turns
     static void playGame()
-     while (isPlaying)
+    {
+        while (isPlaying)
         {
             // Player X's turn
             Console.WriteLine("Player X, it's your turn. Enter the coordinates of the tile you want to place your marker on:");
@@ -157,35 +156,64 @@ class Game
                 checkContinuePlaying();
                 break;
             }
-                    }
-            // Check for winning condition
-            static bool checkWinCondition(string playerMarker)
+        }
+        // Check for winning condition
+        static bool checkWinCondition(string playerMarker)
+        {
+            if (playerMarker == "X")
             {
-                if (playerMarker == "X")
+                // Go through each winning combination
+                for (int win = 0; win < winCon.GetLength(0); win++)
                 {
-                    foreach (var win in winCon)
+                    bool allTilesFound = true;
+
+                    // Check each tile in this winning combination
+                    for (int tile = 0; tile < winCon.GetLength(1); tile++)
                     {
-                        if (pX.tileCoordinates.Contains(win[0]) && pX.tileCoordinates.Contains(win[1]) && pX.tileCoordinates.Contains(win[2]))
+                        if (!pX.tileCoordinates.Contains(winCon[win, tile]))
                         {
-                            pX.score["wins"]++;
-                            pO.score["losses"]++;
-                return true;
+                            allTilesFound = false;
+                            break;
                         }
                     }
-                }
-                else if (playerMarker == "O")
-                {
-                    foreach (var win in winCon)
+
+                    // All three tiles were found
+                    if (allTilesFound)
                     {
-                        if (pO.tileCoordinates.Contains(win[0]) && pO.tileCoordinates.Contains(win[1]) && pO.tileCoordinates.Contains(win[2]))
-                        {
-                            pO.score["wins"]++;
-                            pX.score["losses"]++;
-                            return true;
-                        }
+                        pX.score["wins"]++;
+                        pO.score["losses"]++;
+                        return true;
                     }
                 }
             }
-    }
+            else if (playerMarker == "O")
+            {
+                // Go through each winning combination
+                for (int win = 0; win < winCon.GetLength(0); win++)
+                {
+                    bool allTilesFound = true;
 
-      
+                    // Check each tile in this winning combination
+                    for (int tile = 0; tile < winCon.GetLength(1); tile++)
+                    {
+                        if (!pO.tileCoordinates.Contains(winCon[win, tile]))
+                        {
+                            allTilesFound = false;
+                            break;
+                        }
+                    }
+
+                    // All three tiles were found
+                    if (allTilesFound)
+                    {
+                        pO.score["wins"]++;
+                        pX.score["losses"]++;
+                        return true;
+                    }
+                }
+            }
+        }
+            return false;
+        }
+    }
+}
