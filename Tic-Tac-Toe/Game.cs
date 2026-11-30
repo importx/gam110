@@ -82,6 +82,24 @@ class Game
             Console.WriteLine();
         }
     }
+    // Checks if players want to continue playing after a game ends.
+    static void checkContinuePlaying()
+    {
+        Console.WriteLine("Do you want to play again? (y/n)");
+        string input = Console.ReadLine();
+        if (input.ToLower() == "y")
+        {
+            isPlaying = true;
+            validTileCoordinates = new List<string> { "00", "01", "02", "10", "11", "12", "20", "21", "22" };
+            pX.tileCoordinates.Clear();
+            pO.tileCoordinates.Clear();
+        }
+        else
+        {
+            isPlaying = false;
+            Console.WriteLine("Thanks for playing!");
+        }
+    }
     // Starts the game loop and handles player turns
     static void playGame()
      while (isPlaying)
@@ -92,11 +110,13 @@ class Game
             if (validTileCoordinates.Contains(xMove))
             {
                 validTileCoordinates.Remove(xMove);
+                pX.PlaceMarker(xMove);
+                pX.tileCoordinates.Add(xMove);
                 drawBoard();
                 if (checkWinCondition("X"))
                 {
                     Console.WriteLine("Player X wins!");
-                    isPlaying = false;
+                    checkContinuePlaying();
                     break;
                 }
             }
@@ -111,11 +131,13 @@ class Game
             if (validTileCoordinates.Contains(oMove))
             {
                 validTileCoordinates.Remove(oMove);
+                pO.PlaceMarker(oMove);
+                pO.tileCoordinates.Add(oMove);
                 drawBoard();
                 if (checkWinCondition("O"))
                 {
                     Console.WriteLine("Player O wins!");
-                    isPlaying = false;
+                    checkContinuePlaying();
                     break;
                 }
             }
@@ -128,22 +150,40 @@ class Game
             if (validTileCoordinates.Count == 0)
             {
                 Console.WriteLine("The game ends in a draw!");
-                isPlaying = false;
+                pX.score["ties"]++;
+                pO.score["ties"]++;
+                checkContinuePlaying();
                 break;
             }
                     }
             // Check for winning condition
             static bool checkWinCondition(string playerMarker)
             {
-                if (winCon.Cast<string>().Where(tile => !validTileCoordinates.Contains(tile)).Count() >= 3)
-    {
-        foreach (var win in winCon)
-        {
-            if (win.All(tile => !validTileCoordinates.Contains(tile)))
-            {
+                if (playerMarker == "X")
+                {
+                    foreach (var win in winCon)
+                    {
+                        if (pX.tileCoordinates.Contains(win[0]) && pX.tileCoordinates.Contains(win[1]) && pX.tileCoordinates.Contains(win[2]))
+                        {
+                            pX.score["wins"]++;
+                            pO.score["losses"]++;
                 return true;
+                        }
+                    }
+                }
+                else if (playerMarker == "O")
+                {
+                    foreach (var win in winCon)
+                    {
+                        if (pO.tileCoordinates.Contains(win[0]) && pO.tileCoordinates.Contains(win[1]) && pO.tileCoordinates.Contains(win[2]))
+                        {
+                            pO.score["wins"]++;
+                            pX.score["losses"]++;
+                            return true;
+                        }
+                    }
+                }
             }
-        }
     }
 
       

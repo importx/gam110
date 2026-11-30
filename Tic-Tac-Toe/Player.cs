@@ -13,4 +13,8 @@ public class Player
         set => tiles.Append(value);
     }
     private string name { get; set; } }
+    private static Dictionary<string, int> score = new Dictionary<string, int>();
+    score.Add("wins", 0);
+    score.Add("losses", 0);
+    score.Add("ties", 0);
 }
